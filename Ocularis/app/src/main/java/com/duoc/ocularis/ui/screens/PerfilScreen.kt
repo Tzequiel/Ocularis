@@ -53,8 +53,14 @@ fun PerfilScreen(
     var accesoPacs by remember { mutableStateOf(true) }
     val isHighContrast by vm?.isHighContrast?.collectAsState() ?: remember { mutableStateOf(false) }
     val textScale by vm?.textScaleFactor?.collectAsState() ?: remember { mutableStateOf(1.0f) }
+    val isColorBlindMode by vm?.isColorBlindMode?.collectAsState() ?: remember { mutableStateOf(false) }
 
-    Scaffold(
+    OcularisTheme(
+        highContrast = isHighContrast,
+        colorBlindness = isColorBlindMode,
+        textScale = textScale
+    ) {
+        Scaffold(
         topBar = {
             TopAppBar(
                 title = {
@@ -133,6 +139,8 @@ fun PerfilScreen(
                     onPacsChange = { accesoPacs = it },
                     contrasteClinico = isHighContrast,
                     onContrasteChange = { vm?.setHighContrast(it) },
+                    colorBlindnessMode = isColorBlindMode,
+                    onColorBlindnessChange = { vm?.setColorBlindnessMode(it) },
                     textScale = textScale,
                     onTextScaleChange = { vm?.setTextScaleFactor(it) }
                 )
@@ -173,6 +181,7 @@ fun PerfilScreen(
         onDismiss = { mostrarDialogoLogout = false },
         onConfirm = onLogout
     )
+  }
 }
 
 @Composable
@@ -626,6 +635,8 @@ fun PreferenciasConsultaCard(
     onPacsChange: (Boolean) -> Unit,
     contrasteClinico: Boolean,
     onContrasteChange: (Boolean) -> Unit,
+    colorBlindnessMode: Boolean = false,
+    onColorBlindnessChange: (Boolean) -> Unit = {},
     textScale: Float = 1.0f,
     onTextScaleChange: (Float) -> Unit = {}
 ) {
@@ -687,6 +698,17 @@ fun PreferenciasConsultaCard(
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = LightCyan)
 
+            // Toggle 4
+            PreferenciasToggleRow(
+                icono = Icons.Default.Visibility,
+                titulo = "Modo Daltonismo / Accesibilidad Visual",
+                subtitulo = "Optimiza la paleta de colores para daltonismo (Protanopía/Deuteranopía)",
+                checked = colorBlindnessMode,
+                onCheckedChange = onColorBlindnessChange
+            )
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = LightCyan)
+
             // Selector de Tamaños de Texto (DataStore)
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -724,7 +746,7 @@ fun PreferenciasConsultaCard(
                 FilterChip(
                     selected = textScale == 1.0f,
                     onClick = { onTextScaleChange(1.0f) },
-                    label = { Text("Normal (1.0x)", fontSize = 12.sp) },
+                    label = { Text("Normal", fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = DarkTeal,
                         selectedLabelColor = Color.White
@@ -733,7 +755,7 @@ fun PreferenciasConsultaCard(
                 FilterChip(
                     selected = textScale == 1.25f,
                     onClick = { onTextScaleChange(1.25f) },
-                    label = { Text("Grande (1.25x)", fontSize = 12.sp) },
+                    label = { Text("Grande", fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = DarkTeal,
                         selectedLabelColor = Color.White
@@ -742,7 +764,7 @@ fun PreferenciasConsultaCard(
                 FilterChip(
                     selected = textScale == 1.5f,
                     onClick = { onTextScaleChange(1.5f) },
-                    label = { Text("Extra Grande (1.5x)", fontSize = 11.sp) },
+                    label = { Text("XL", fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = DarkTeal,
                         selectedLabelColor = Color.White

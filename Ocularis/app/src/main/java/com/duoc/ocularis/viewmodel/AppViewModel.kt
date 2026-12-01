@@ -43,6 +43,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val textScaleFactor: StateFlow<Float> = accessibilityPrefsManager.textScaleFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
 
+    val isColorBlindMode: StateFlow<Boolean> = accessibilityPrefsManager.colorBlindnessFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     // Estado de Sincronización
     var syncStatus by mutableStateOf(SyncStatus.SINCRONIZADO)
         private set
@@ -56,6 +59,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun setTextScaleFactor(scale: Float) {
         viewModelScope.launch {
             accessibilityPrefsManager.setTextScale(scale)
+        }
+    }
+
+    fun setColorBlindnessMode(enabled: Boolean) {
+        viewModelScope.launch {
+            accessibilityPrefsManager.setColorBlindness(enabled)
         }
     }
 

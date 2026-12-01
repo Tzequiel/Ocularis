@@ -272,7 +272,7 @@ fun GestionUsuariosScreen(
                 Text(
                     text = "Añadir Nuevo Usuario",
                     fontWeight = FontWeight.Bold,
-                    color = DarkTeal
+                    color = MaterialTheme.colorScheme.primary
                 )
             },
             text = {
@@ -282,28 +282,52 @@ fun GestionUsuariosScreen(
                         onValueChange = { nuevoNombre = it },
                         label = { Text("Nombre Completo") },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                        )
                     )
                     OutlinedTextField(
                         value = nuevoRut,
                         onValueChange = { nuevoRut = it },
                         label = { Text("RUT (ej. 18.421.902-3)") },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                        )
                     )
                     OutlinedTextField(
                         value = nuevoCorreo,
                         onValueChange = { nuevoCorreo = it },
                         label = { Text("Correo Electrónico") },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                        )
                     )
                     OutlinedTextField(
                         value = nuevaPassword,
                         onValueChange = { nuevaPassword = it },
                         label = { Text("Contraseña (Min. 8 car.)") },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                        )
                     )
 
                     val labelDetalle = when (nuevoRol) {
@@ -317,7 +341,13 @@ fun GestionUsuariosScreen(
                         onValueChange = { nuevoDetalle = it },
                         label = { Text(labelDetalle) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                        )
                     )
 
                     Text("Seleccionar Rol en la Base de Datos:", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = DarkTeal)
@@ -401,7 +431,7 @@ fun GestionUsuariosScreen(
                     Text("Cancelar", color = GrayText)
                 }
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(16.dp)
         )
     }

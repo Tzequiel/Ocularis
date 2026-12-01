@@ -17,6 +17,7 @@ class AccessibilityPreferencesManager(private val context: Context) {
     companion object {
         val HIGH_CONTRAST_KEY = booleanPreferencesKey("high_contrast_mode")
         val TEXT_SCALE_KEY = floatPreferencesKey("text_scale_factor")
+        val COLOR_BLINDNESS_KEY = booleanPreferencesKey("color_blindness_mode")
     }
 
     val highContrastFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -25,6 +26,10 @@ class AccessibilityPreferencesManager(private val context: Context) {
 
     val textScaleFlow: Flow<Float> = context.dataStore.data.map { preferences ->
         preferences[TEXT_SCALE_KEY] ?: 1.0f
+    }
+
+    val colorBlindnessFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[COLOR_BLINDNESS_KEY] ?: false
     }
 
     suspend fun setHighContrast(enabled: Boolean) {
@@ -36,6 +41,12 @@ class AccessibilityPreferencesManager(private val context: Context) {
     suspend fun setTextScale(scale: Float) {
         context.dataStore.edit { preferences ->
             preferences[TEXT_SCALE_KEY] = scale
+        }
+    }
+
+    suspend fun setColorBlindness(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[COLOR_BLINDNESS_KEY] = enabled
         }
     }
 }

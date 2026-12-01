@@ -20,11 +20,14 @@ fun CerrarSesionDialog(
                 Text(
                     text = "Cerrar Sesión",
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF147376)
+                    color = MaterialTheme.colorScheme.primary
                 )
             },
             text = {
-                Text("¿Está seguro de que desea cerrar sesión en el sistema Ocularis?")
+                Text(
+                    text = "¿Está seguro de que desea cerrar sesión en el sistema Ocularis?",
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             },
             confirmButton = {
                 TextButton(
@@ -33,15 +36,15 @@ fun CerrarSesionDialog(
                         onConfirm()
                     }
                 ) {
-                    Text("Cerrar Sesión", color = Color(0xFFD32F2F), fontWeight = FontWeight.Bold)
+                    Text("Cerrar Sesión", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismiss) {
-                    Text("Cancelar", color = Color(0xFF666666))
+                    Text("Cancelar", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                 }
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(16.dp)
         )
     }
