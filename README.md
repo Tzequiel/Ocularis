@@ -1,72 +1,135 @@
 # Ocularis
-**App móvil para consulta y trazabilidad de exámenes oftalmológicos**
-
-Ocularis es una aplicación móvil desarrollada en Android (Jetpack Compose) orientada a centralizar, organizar y dar trazabilidad al acceso, gestión y consulta de exámenes e historiales clínicos oftalmológicos para especialistas, administradores y pacientes.
+**App móvil inteligente para consulta, gestión y trazabilidad de exámenes oftalmológicos**
 
 ---
 
-## 🎨 Identidad Visual
-* **Logotipo:** 
-<div align="center">
-  <img src="docs/diseno/logo.png" alt="Logo Ocularis" width="250">
-</div>
-
-* **Paleta de Colores Oficial:** 
-
-| Color | Código | Vista Previa |
-| :--- | :--- | :--- |
-| **Fondo** | `#FFFFFA` | <img src="https://placehold.co/50x50/FFFFFA/FFFFFA.png" width="20" height="20"> |
-| **Texto** | `#0D5C63` | <img src="https://placehold.co/50x50/0D5C63/0D5C63.png" width="20" height="20"> |
-| **Secundario** | `#44A1A0` | <img src="https://placehold.co/50x50/44A1A0/44A1A0.png" width="20" height="20"> |
-| **Adicional** | `#78CDD7` | <img src="https://placehold.co/50x50/78CDD7/78CDD7.png" width="20" height="20"> |
-| **Principal** | `#247B7B` | <img src="https://placehold.co/50x50/247B7B/247B7B.png" width="20" height="20"> |
+## 📌 Tabla de Contenidos
+1. [Problemática](#-problemática)
+2. [Funcionalidades y Roles del Sistema](#-funcionalidades-y-roles-del-sistema)
+3. [Arquitectura y Persistencia Offline-First](#-arquitectura-y-persistencia-offline-first)
+4. [Tecnologías y Librerías Utilizadas](#-tecnologías-y-librerías-utilizadas)
+5. [Accesibilidad Visual (WCAG 2.2 AA)](#-accesibilidad-visual-wcag-22-aa)
+6. [Recursos Nativos Integrados](#-recursos-nativos-de-android-integrados)
+7. [Guía de Instalación y Ejecución (APK y Servicios)](#-guía-de-instalación-y-ejecución-apk-y-servicios)
+8. [Organización del Repositorio](#-organización-del-repositorio)
+9. [Flujo de Usuario Multirrol](#-flujo-de-usuario-multirrol)
+10. [Identidad Visual y Diseños](#-identidad-visual)
 
 ---
 
-## 🏛️ Arquitectura y Base de Datos (3NF) y Persistencia Offline
-El proyecto implementa el patrón **MVVM (Model-View-ViewModel)** junto con **Room Database (SQLite)** normalizada en **Tercera Forma Normal (3NF)** e integración con **InsForge Cloud API** para garantizar la persistencia local y sincronización offline:
-* **Entidades (`Entities`):** `UsuarioEntity`, `PacienteEntity`, `EspecialistaEntity`, `AlertaClinicaEntity`, `ConsultaMedicaEntity`, `ExamenEntity`.
-* **Acceso a Datos (`DAOs`):** Consultas reactivas basadas en **Kotlin Coroutines** y `Flow`.
-* **Repositorio (`Repository`):** Capa única de verdad que alimenta al `AppViewModel`.
-* **Poblador Inicial (`Seeder`):** Carga automática de registros clínicos de prueba al iniciar la aplicación.
-* **Preferencias (DataStore):** Almacenamiento local de preferencias de accesibilidad y alto contraste.
+## 🩺 1. Problemática
+En la práctica clínica oftalmológica actual, la gestión de expedientes, historiales y resultados de exploraciones avanzadas (como tomografías OCT, campimetrías y retinografías) suele sufrir de **fragmentación y falta de interoperabilidad**. Los especialistas a menudo carecen de un acceso rápido, unificado y seguro al historial evolutivo del paciente, lo que retrasa los diagnósticos. Asimismo, los pacientes tienen dificultades para consultar sus informes de forma digital y los centros enfrentan desafíos cuando operan en zonas con conectividad intermitente. 
+
+**Ocularis** resuelve esta problemática centralizando los expedientes clínicos en una plataforma móvil multidispositivo, integrando sincronización inteligente *Offline-First* (con base de datos local y en la nube), seguridad biométrica, visualización de informes en PDF nativo y estrictos estándares de accesibilidad visual.
 
 ---
 
-## ♿ Accesibilidad Visual Obligatoria (WCAG 2.2 AA)
-Ocularis incluye herramientas de accesibilidad para personas con baja visión o ceguera:
-* **Alto Contraste Clínico:** Modo de contraste mejorado para lecturas diagnósticas (DataStore).
-* **Escala Dinámica de Texto:** Ajuste de tamaño de fuente global (Normal 1.0x, Grande 1.25x, Extra Grande 1.5x).
-* **Lector de Voz Integrado (TextToSpeech):** Botón de lectura en voz alta para informes y resultados de exámenes médicos.
+## 👥 2. Funcionalidades y Roles del Sistema
+El sistema opera bajo un modelo de **autenticación multirrol** conectado a un backend seguro en la nube (InsForge / PostgreSQL):
+
+* **Administrador:**
+  * Panel de control con métricas operativas en tiempo real (usuarios activos, exámenes diarios, consultas y estado de servidores).
+  * Gestión completa de cuentas (creación, asignación de roles y eliminación de usuarios).
+* **Especialista (Oftalmólogo / Personal Médico):**
+  * Agenda y listado dinámico de pacientes y atenciones pendientes del día.
+  * Registro de nuevas atenciones clínicas con buscador de pacientes.
+  * Consulta de expedientes, alertas oftalmológicas (miopía, glaucoma, cataratas) e historial de exámenes.
+  * Visualización y descarga de informes en PDF mediante motor nativo (`PdfRenderer`).
+  * Asistencia por voz (*TextToSpeech*) para lectura de diagnósticos.
+* **Paciente:**
+  * Portal personalizado de salud visual.
+  * Consulta de próximas citas y estado de confirmación.
+  * Historial de exámenes clínicos personales con acceso a descarga y visualización de resultados.
 
 ---
 
-## 📱 Pantallas Principales implementadas (MVP)
-Todas las interfaces están construidas con **Jetpack Compose** y **Material 3**:
-1. **Login (`LoginScreen.kt`):** Acceso seguro multirrol con validación dinámica acumulativa de contraseña, integración biométrica y servidor de autenticación.
-2. **Dashboard Administrador (`AdminDashboardScreen.kt` & `GestionUsuariosScreen.kt`):** Panel de control con métricas operativas y gestión de altas/bajas de usuarios en el sistema.
-3. **Inicio / Agenda del Especialista (`HomeScreen.kt`):** Listado dinámico de pacientes recientes y agenda pendiente del día.
-4. **Nueva Atención (`AtencionScreen.kt`):** Formulario clínico con buscador autocomplete de pacientes de la base de datos, selector de fecha nativo y chips rápidos.
-5. **Directorio de Pacientes e Historial (`HistorialScreen.kt`):** Consulta global de pacientes, exploraciones y exámenes sincronizados.
-6. **Detalle del Paciente (`DetallePacienteScreen.kt`):** Expediente completo, datos de contacto, alertas oftalmológicas (miopía, glaucoma), próximo control e historial de consultas.
-7. **Lista de Exámenes (`ListaExamenes.kt` & `MisExamenesScreen.kt`):** Pantalla para la consulta y filtrado de exámenes sincronizados para especialistas y pacientes.
-8. **Detalle del Examen (`DetalleExamen.kt`):** Generación automática de PDF mediante `PdfDocument` y visualizador interactivo nativo con **`PdfRenderer`** (soporte de zoom, desplazamiento y síntesis de voz).
-9. **Portal del Paciente (`PacienteHomeScreen.kt`):** Vista personalizada para pacientes con acceso a sus propios controles y exámenes.
-10. **Perfil del Especialista (`PerfilScreen.kt`):** Panel del médico con estado de disponibilidad interactivo, estadísticas mensuales, credenciales y preferencias de accesibilidad.
+## 🏛️ 3. Arquitectura y Persistencia Offline-First
+Ocularis implementa el patrón de arquitectura **MVVM (Model-View-ViewModel)** junto con una estrategia robusta de datos:
+* **Base de Datos Local (Room / SQLite):** Estructurada en **Tercera Forma Normal (3NF)** (`usuarios`, `pacientes`, `especialistas`, `consultas_medicas`, `examenes`, `citas_medicas`, `recetas_medicas`, `sucursales`, `examen_archivos`).
+* **Capa de Repositorio (`Repository`):** Actúa como única fuente de verdad (*Single Source of Truth*), sirviendo datos instantáneamente desde Room para garantizar velocidad y soporte sin conexión (*Offline-First*).
+* **Sincronización en Segundo Plano:** Al detectar conectividad, la aplicación sincroniza bidireccionalmente los registros nuevos y actualizados con la base de datos en la nube mediante Retrofit y PostgREST.
+* **DataStore de Preferencias:** Almacenamiento local cifrado y persistente para configuraciones de accesibilidad (alto contraste y escala de texto).
 
 ---
 
-## ⚡ Recursos Nativos de Android Integrados
-* **Biometría Nativa (`BiometricPrompt`):** Autenticación por huella dactilar o reconocimiento facial en el Login.
-* **Telefonía y Mensajería (`Intent.ACTION_DIAL` / `smsto:`):** Llamadas y envío de SMS directos a los pacientes desde su perfil.
-* **Compartir del Sistema (`Android ShareSheet`):** Envío de informes clínicos a otras aplicaciones mediante `Intent.ACTION_SEND`.
-* **Impresión y Visor PDF Nativo:** Generación con `PdfDocument` y renderizado de páginas con `PdfRenderer`.
-* **Síntesis de Voz (`TextToSpeech`):** Lectura en voz alta en español del informe médico completo ("Escuchar Informe Completo 🔊").
-* **Fecha y Hora (`DatePickerDialog`):** Selector de calendario nativo para agendamientos.
+## 🛠️ 4. Tecnologías y Librerías Utilizadas
+* **Lenguaje:** Kotlin (100% nativo).
+* **Interfaz de Usuario (UI):** Jetpack Compose & Material Design 3 (M3).
+* **Arquitectura:** MVVM, Coroutines & Flow (Programación Reactiva).
+* **Persistencia:** Room Database (ORM local) & DataStore Preferences.
+* **Red y Backend:** Retrofit 2, Gson, OkHttp (Interceptor de logging) conectado a **InsForge Cloud (PostgreSQL / PostgREST / Auth)**.
+* **APIs Nativas:** `BiometricPrompt`, `PdfDocument`, `PdfRenderer`, `TextToSpeech`, `Intent` (Llamadas, SMS, ShareSheet).
 
 ---
 
-## 📊 Flujo de Usuario Multirrol
+## ♿ 5. Accesibilidad Visual Obligatoria (WCAG 2.2 AA)
+Pensado para pacientes y especialistas con baja visión o daltonismo:
+* **Alto Contraste Clínico:** Paleta de colores optimizada para lecturas diagnósticas de alta precisión.
+* **Modo Daltonismo:** Optimización visual de colores para daltonismo (Protanopía / Deuteranopía).
+* **Escala Dinámica de Texto:** Ajuste universal de tamaño de fuente (Normal 1.0x, Grande 1.25x, XL 1.5x) integrado globalmente mediante densidades tipográficas.
+* **Lector de Voz (TTS):** Síntesis de voz integrada para lectura de informes médicos en español.
+
+---
+
+## ⚡ 6. Recursos Nativos de Android Integrados
+* **Biometría:** Autenticación por huella dactilar o reconocimiento facial.
+* **Telefonía y Mensajería:** Enlaces directos a llamadas y SMS desde el perfil del paciente (`ACTION_DIAL` / `smsto:`).
+* **Impresión y Visor PDF:** Renderizado de páginas con `PdfRenderer` sobre `Canvas` y exportación mediante `ShareSheet`.
+* **Síntesis de Voz:** Locución automatizada de diagnósticos clínicos.
+
+---
+
+## 🚀 7. Guía de Instalación y Ejecución (APK y Servicios)
+
+### Requisitos Previos
+* Android Studio (Koala / Ladybug o superior).
+* SDK de Android (Compile SDK 37, Min SDK 24, Target SDK 36).
+* Dispositivo físico Android (recomendado con Android 13 / API 33 o superior) o Emulador configurado.
+
+### A. Ejecutar el Servidor / Base de Datos (InsForge / PostgreSQL)
+1. El esquema relacional y datos iniciales se encuentran listos en el archivo de script SQL (`script 3.sql`).
+2. Sube y ejecuta el script en el **Editor SQL** de tu proyecto en la plataforma [InsForge](https://insforge.dev/) para crear las 9 tablas normalizadas en 3FN, tipos enumerados, disparadores (*triggers* de auditoría `actualizado_en`) y datos semilla.
+3. Las credenciales de conexión y la API Key están configuradas en `InsForgeClient.kt`.
+
+### B. Compilar e Instalar la APK en un Teléfono Físico
+1. Clona o descarga el repositorio en tu equipo:
+   ```bash
+   git clone https://github.com/Tzequiel/Ocularis.git
+   ```
+2. Abre el proyecto en Android Studio.
+3. Conecta tu teléfono físico mediante USB (asegúrate de tener habilitada la **Depuración USB** en las Opciones de Desarrollador).
+4. En Android Studio, selecciona tu dispositivo en la barra superior de despliegue.
+5. Haz clic en el botón **Run** ( ▶ ) o compila el APK firmado desde el menú superior:
+   * **Build > Generate Signed App Bundle or APK...**
+6. Instala el APK generado (`app-release.apk` o mediante compilación directa por USB) en el dispositivo móvil.
+
+---
+
+## 📁 8. Organización del Repositorio
+Para facilitar la revisión y reproducción del trabajo, el repositorio se estructura de la siguiente manera:
+```text
+Ocularis/
+├── app/
+│   ├── build.gradle.kts                # Configuración de dependencias y compilación
+│   └── src/
+│       ├── androidTest/java/.../ui/    # Pruebas de UI instrumentalizadas Compose (11 pantallas)
+│       ├── test/java/.../viewmodel/    # Pruebas unitarias JUnit + MockK (AppViewModel)
+│       └── main/
+│           ├── AndroidManifest.xml     # Permisos de red, biometría y telefonía
+│           └── java/com/duoc/ocularis/
+│               ├── MainActivity.kt     # Punto de entrada y configuración de tema global
+│               ├── data/               # Capa de datos (Room Entities, DAOs, Retrofit API)
+│               ├── model/              # Modelos de datos y roles (RolUsuario)
+│               ├── navigation/         # Grafo de navegación (AppNavigation, Screen)
+│               └── ui/                 # Capa de presentación (Screens, Components, Theme)
+├── docs/
+│   └── diseno/                         # Mockups, paleta de colores e interfaces gráficas
+└── script 3.sql                        # Script SQL de la base de datos relacional (3NF)
+```
+
+---
+
+## 📊 9. Flujo de Usuario Multirrol
 ```mermaid
 stateDiagram-v2
     direction TB
@@ -103,25 +166,23 @@ stateDiagram-v2
     InicioEspecialista --> [*]: Salir
 ```
 
-## Pantallas Principales
-Los diseños de las interfaces de Ocularis se encuentran ubicados en el repositorio dentro del directorio `docs/diseno/interfaces/`. Las pantallas generadas para este MVP son:
-* Login Multirrol (Admin, Especialista, Paciente)
-* Dashboard Administrador y Gestión de Usuarios
-* Inicio / Agenda y Búsqueda de Pacientes
-* Registro de Nueva Atención Médica
-* Directorio de Pacientes y Expedientes
-* Historial y Lista de Exámenes
-* Detalle de Examen con Visor PDF (`PdfRenderer`) y Síntesis de Voz (`TTS`)
-* Portal del Paciente y Perfil del Especialista con Accesibilidad (DataStore)
+---
 
-## Tecnologías Utilizadas
-* **Google Stitch:** Generación y prototipado de UI con IA.
-* **coolors.co:** Definición de la paleta de colores.
-* **planttext.com:** Generación del diagrama de flujo UML.
-* **Material Design 3 (m3.material.io):** Sistema de diseño y componentes base.
-* **Kotlin, Jetpack Compose, MVVM, Room, DataStore, Retrofit, PdfDocument, PdfRenderer, TextToSpeech.**
+## 🎨 10. Identidad Visual y Paleta de Colores
+* **Logotipo:** Ubicado en `docs/diseno/logo.png`.
+* **Paleta de Colores Oficial:** 
 
-## Integrantes
+| Color | Código | Vista Previa |
+| :--- | :--- | :--- |
+| **Fondo** | `#FFFFFA` | <img src="https://placehold.co/50x50/FFFFFA/FFFFFA.png" width="20" height="20"> |
+| **Texto** | `#0D5C63` | <img src="https://placehold.co/50x50/0D5C63/0D5C63.png" width="20" height="20"> |
+| **Secundario** | `#44A1A0` | <img src="https://placehold.co/50x50/44A1A0/44A1A0.png" width="20" height="20"> |
+| **Adicional** | `#78CDD7` | <img src="https://placehold.co/50x50/78CDD7/78CDD7.png" width="20" height="20"> |
+| **Principal** | `#247B7B` | <img src="https://placehold.co/50x50/247B7B/247B7B.png" width="20" height="20"> |
+
+---
+
+## ✒️ Integrantes
 **Equipo Bizcochitos**
 * **Richard Hernández:** Líder
 * **Cesar Molina:** Frontend
