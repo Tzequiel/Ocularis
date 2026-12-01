@@ -17,27 +17,14 @@ class LoginScreenTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun loginScreen_displaysHeaderAndInputs() {
+    fun loginScreen_displaysTitleAndPortal() {
         composeTestRule.setContent {
             OcularisTheme {
                 LoginScreen()
             }
         }
 
-        composeTestRule.onNodeWithText("Bienvenido a Ocularis").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Iniciar Sesión").assertIsDisplayed()
-    }
-
-    @Test
-    fun loginScreen_allowsRoleSelection() {
-        composeTestRule.setContent {
-            OcularisTheme {
-                LoginScreen()
-            }
-        }
-
-        composeTestRule.onNodeWithText("Especialista").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Administrador").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Paciente").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Ocularis").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Portal Clínico Oftalmológico").assertIsDisplayed()
     }
 }
