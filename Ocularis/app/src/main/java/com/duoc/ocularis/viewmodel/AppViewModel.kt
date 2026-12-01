@@ -14,10 +14,13 @@ import com.duoc.ocularis.data.entity.EspecialistaEntity
 import com.duoc.ocularis.data.entity.ExamenEntity
 import com.duoc.ocularis.data.entity.PacienteEntity
 import com.duoc.ocularis.data.entity.UsuarioEntity
+import com.duoc.ocularis.data.remote.EspecialistaInsForgeDto
 import com.duoc.ocularis.data.remote.InsForgeClient
 import com.duoc.ocularis.data.remote.LoginRequest
+import com.duoc.ocularis.data.remote.PacienteInsForgeDto
 import com.duoc.ocularis.data.remote.RegisterRequest
 import com.duoc.ocularis.data.remote.UserDto
+import com.duoc.ocularis.data.remote.UsuarioInsForgeDto
 import com.duoc.ocularis.model.RolUsuario
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -209,7 +212,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun registerUserWithInsForge(
         email: String,
         password: String,
+        nombre: String,
+        rut: String,
         rol: RolUsuario,
+        extraAttribute: String,
         onSuccess: (String) -> Unit,
         onError: (String) -> Unit
     ) {
@@ -236,6 +242,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             rol = rol.name
                         )
                     )
+
+                    if (rol == RolUsuario.PACIENTE) {
+                        repository.insertPaciente(
+                            PacienteEntity(
+                                rut = rut.ifBlank { "12.345.678-9" },
+                                nombre = nombre,
+                                ficha = "#OC-${System.currentTimeMillis().toString().takeLast(4)}",
+                                edad = 30,
+                                fechaNacimiento = "01/01/1995",
+                                prevision = extraAttribute.ifBlank { "Fonasa B" },
+                                telefono = "+56 9 0000 0000",
+                                email = email,
+                                alertasClinicas = "Sin alertas registradas",
+                                estado = "Registrado"
+                            )
+                        )
+                    }
 
                     onSuccess(authId)
                 } else {

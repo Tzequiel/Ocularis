@@ -79,6 +79,7 @@ fun GestionUsuariosScreen(
 
     // Campos para el modal de agregar usuario
     var nuevoNombre by remember { mutableStateOf("") }
+    var nuevoRut by remember { mutableStateOf("") }
     var nuevoCorreo by remember { mutableStateOf("") }
     var nuevaPassword by remember { mutableStateOf("Ocularis2025!") }
     var nuevoDetalle by remember { mutableStateOf("") }
@@ -284,6 +285,13 @@ fun GestionUsuariosScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
+                        value = nuevoRut,
+                        onValueChange = { nuevoRut = it },
+                        label = { Text("RUT (ej. 18.421.902-3)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
                         value = nuevoCorreo,
                         onValueChange = { nuevoCorreo = it },
                         label = { Text("Correo Electrónico") },
@@ -293,17 +301,25 @@ fun GestionUsuariosScreen(
                     OutlinedTextField(
                         value = nuevaPassword,
                         onValueChange = { nuevaPassword = it },
-                        label = { Text("Contraseña (Min. 8 car., Mayús, Minús, Núm, Espec.)") },
+                        label = { Text("Contraseña (Min. 8 car.)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+
+                    val labelDetalle = when (nuevoRol) {
+                        RolUsuario.PACIENTE -> "Previsión (ej. Fonasa B, Isapre)"
+                        RolUsuario.ESPECIALISTA -> "RCM (ej. RCM-14829-4)"
+                        else -> "Detalle / Permisos"
+                    }
+
                     OutlinedTextField(
                         value = nuevoDetalle,
                         onValueChange = { nuevoDetalle = it },
-                        label = { Text("Especialidad o Previsión") },
+                        label = { Text(labelDetalle) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+
                     Text("Seleccionar Rol en la Base de Datos:", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = DarkTeal)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -329,20 +345,26 @@ fun GestionUsuariosScreen(
                         val email = nuevoCorreo.trim()
                         val nombre = nuevoNombre.trim()
                         val pass = nuevaPassword.trim()
+                        val rut = nuevoRut.trim()
+                        val detalle = nuevoDetalle.trim()
                         if (nombre.isNotBlank() && email.isNotBlank()) {
                             if (vm != null) {
                                 isCreatingUser = true
                                 vm.registerUserWithInsForge(
                                     email = email,
                                     password = pass,
+                                    nombre = nombre,
+                                    rut = rut,
                                     rol = nuevoRol,
+                                    extraAttribute = detalle,
                                     onSuccess = { authId ->
                                         isCreatingUser = false
                                         mostrarDialogoAgregar = false
                                         nuevoNombre = ""
+                                        nuevoRut = ""
                                         nuevoCorreo = ""
                                         nuevoDetalle = ""
-                                        Toast.makeText(context, "Usuario registrado en InsForge y DB local", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Usuario registrado en InsForge y tablas relacionales", Toast.LENGTH_SHORT).show()
                                     },
                                     onError = { err ->
                                         isCreatingUser = false
@@ -352,6 +374,7 @@ fun GestionUsuariosScreen(
                             } else {
                                 mostrarDialogoAgregar = false
                                 nuevoNombre = ""
+                                nuevoRut = ""
                                 nuevoCorreo = ""
                                 nuevoDetalle = ""
                                 Toast.makeText(context, "Usuario añadido con éxito", Toast.LENGTH_SHORT).show()

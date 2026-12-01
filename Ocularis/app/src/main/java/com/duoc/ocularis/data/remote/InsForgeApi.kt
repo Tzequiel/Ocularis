@@ -64,6 +64,16 @@ data class PacienteDetalladoDto(
     @SerializedName("estado_clinico") val estadoClinico: String? = null
 )
 
+data class PacienteInsForgeDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("usuario_id") val usuarioId: String,
+    @SerializedName("ficha") val ficha: String,
+    @SerializedName("fecha_nacimiento") val fechaNacimiento: String,
+    @SerializedName("prevision") val prevision: String,
+    @SerializedName("alertas_clinicas") val alertasClinicas: String,
+    @SerializedName("estado_clinico") val estadoClinico: String
+)
+
 data class EspecialistaInsForgeDto(
     @SerializedName("id") val id: String,
     @SerializedName("usuario_id") val usuarioId: String,
@@ -177,6 +187,24 @@ interface InsForgeApiService {
         @Header("Prefer") prefer: String = "return=representation",
         @Body usuario: UsuarioInsForgeDto
     ): Response<List<UsuarioInsForgeDto>>
+
+    @Headers("Content-Type: application/json")
+    @POST("rest/v1/pacientes")
+    suspend fun insertPaciente(
+        @Header("Authorization") authorization: String = "Bearer ${InsForgeClient.API_KEY}",
+        @Header("apikey") apikey: String = InsForgeClient.API_KEY,
+        @Header("Prefer") prefer: String = "return=representation",
+        @Body paciente: PacienteInsForgeDto
+    ): Response<List<PacienteInsForgeDto>>
+
+    @Headers("Content-Type: application/json")
+    @POST("rest/v1/especialistas")
+    suspend fun insertEspecialista(
+        @Header("Authorization") authorization: String = "Bearer ${InsForgeClient.API_KEY}",
+        @Header("apikey") apikey: String = InsForgeClient.API_KEY,
+        @Header("Prefer") prefer: String = "return=representation",
+        @Body especialista: EspecialistaInsForgeDto
+    ): Response<List<EspecialistaInsForgeDto>>
 
     @GET("rest/v1/v_pacientes_detallados")
     suspend fun getPacientesDetallados(
