@@ -49,7 +49,7 @@ fun GestionUsuariosScreen(
     val usuariosList by (vm?.usuarios ?: flowOf(emptyList())).collectAsState(initial = emptyList())
 
     val listaUsuarios = remember(usuariosList) {
-        usuariosList.map { entity ->
+        usuariosList.distinctBy { it.emailOrRut.lowercase() }.map { entity ->
             val rol = when (entity.rol.uppercase()) {
                 "ADMIN" -> RolUsuario.ADMIN
                 "PACIENTE" -> RolUsuario.PACIENTE
