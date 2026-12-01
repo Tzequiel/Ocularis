@@ -14,11 +14,14 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.duoc.ocularis.data.entity.ConsultaMedicaEntity
@@ -39,6 +42,46 @@ fun PacienteHomeScreen(
     val context = LocalContext.current
     var mostrarModalSolicitud by remember { mutableStateOf(false) }
     var mostrarDialogoLogout by remember { mutableStateOf(false) }
+
+    val isHighContrast by vm?.isHighContrast?.collectAsState() ?: remember { mutableStateOf(false) }
+    val textScale by vm?.textScaleFactor?.collectAsState() ?: remember { mutableStateOf(1.0f) }
+    val isColorBlindMode by vm?.isColorBlindMode?.collectAsState() ?: remember { mutableStateOf(false) }
+
+    val primaryColor = when {
+        isHighContrast -> Color.Yellow
+        isColorBlindMode -> Color(0xFF0056B3)
+        else -> DarkTeal
+    }
+    val cardBgColor = when {
+        isHighContrast -> Color(0xFF1E1E1E)
+        isColorBlindMode -> Color(0xFFE8F1F5)
+        else -> Color.White
+    }
+    val textColor = when {
+        isHighContrast -> Color.White
+        isColorBlindMode -> Color(0xFF0A192F)
+        else -> DarkText
+    }
+    val screenBg = when {
+        isHighContrast -> Color.Black
+        isColorBlindMode -> Color(0xFFF0F4F8)
+        else -> BackgroundColor
+    }
+    val surfaceColor = when {
+        isHighContrast -> Color(0xFF1E1E1E)
+        isColorBlindMode -> Color.White
+        else -> Color.White
+    }
+    val secondaryColor = when {
+        isHighContrast -> Color(0xFF333333)
+        isColorBlindMode -> Color(0xFFD0E1F9)
+        else -> LightCyan
+    }
+    val grayTextColor = when {
+        isHighContrast -> Color.LightGray
+        isColorBlindMode -> Color(0xFF4A5568)
+        else -> GrayText
+    }
 
     // Obtener pacientes, consultas y exámenes desde la base de datos de manera reactiva y filtrarlos por el paciente logueado
     val pacientesDB by (vm?.pacientes ?: flowOf(emptyList())).collectAsState(initial = emptyList())
@@ -108,88 +151,197 @@ fun PacienteHomeScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "Portal Paciente",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = DarkTeal
-                        )
-                        Text(
-                            text = "Ocularis Oftalmología",
-                            fontSize = 12.sp,
-                            color = GrayText
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { mostrarDialogoLogout = true }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                            contentDescription = "Cerrar Sesión",
-                            tint = DarkTeal
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
-            )
-        },
-        containerColor = BackgroundColor,
-        modifier = modifier
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+    CompositionLocalProvider(
+        LocalDensity provides Density(
+            density = LocalDensity.current.density,
+            fontScale = textScale
+        )
+    ) {
+        OcularisTheme(
+            highContrast = isHighContrast,
+            colorBlindness = isColorBlindMode,
+            textScale = textScale
         ) {
-            // Header de Bienvenida
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = LightCyan)
-            ) {
-                Row(
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Column {
+                                Text(
+                                    text = "Portal Paciente",
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = primaryColor
+                                )
+                                Text(
+                                    text = "Ocularis Oftalmología",
+                                    fontSize = 12.sp,
+                                    color = grayTextColor
+                                )
+                            }
+                        },
+                        actions = {
+                            IconButton(onClick = { mostrarDialogoLogout = true }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                                    contentDescription = "Cerrar Sesión",
+                                    tint = primaryColor
+                                )
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = surfaceColor)
+                    )
+                },
+                containerColor = screenBg,
+                modifier = modifier
+            ) { innerPadding ->
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = DarkTeal,
-                        modifier = Modifier.size(52.dp)
+                    // Header de Bienvenida
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = secondaryColor)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(30.dp)
-                            )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = primaryColor,
+                                modifier = Modifier.size(52.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.Person,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(30.dp)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(16.dp))
+
+                            Column {
+                                Text(
+                                    text = "¡Hola, $nombrePaciente!",
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = primaryColor
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "Bienvenida a tu salud visual",
+                                    fontSize = 13.sp,
+                                    color = grayTextColor
+                                )
+                            }
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    Column {
-                        Text(
-                            text = "¡Hola, $nombrePaciente!",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = DarkTeal
+            // Tarjeta de Accesibilidad Visual para el Paciente
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = cardBgColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Accessibility,
+                            contentDescription = null,
+                            tint = primaryColor,
+                            modifier = Modifier.size(20.dp)
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Bienvenida a tu salud visual",
-                            fontSize = 13.sp,
-                            color = GrayText
+                            text = "Accesibilidad y Apariencia Visual",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = textColor
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            Icon(imageVector = Icons.Default.Contrast, contentDescription = null, tint = primaryColor, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text("Alto Contraste", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = textColor)
+                                Text("Contraste mejorado", fontSize = 11.sp, color = GrayText)
+                            }
+                        }
+                        Switch(
+                            checked = isHighContrast,
+                            onCheckedChange = { vm?.setHighContrast(it) },
+                            colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = primaryColor)
+                        )
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = LightCyan)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            Icon(imageVector = Icons.Default.Visibility, contentDescription = null, tint = primaryColor, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text("Modo Daltonismo", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = textColor)
+                                Text("Optimización para daltonismo", fontSize = 11.sp, color = GrayText)
+                            }
+                        }
+                        Switch(
+                            checked = isColorBlindMode,
+                            onCheckedChange = { vm?.setColorBlindnessMode(it) },
+                            colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = primaryColor)
+                        )
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = LightCyan)
+
+                    Text("Tamaño de Letra", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = textColor)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = textScale == 1.0f,
+                            onClick = { vm?.setTextScaleFactor(1.0f) },
+                            label = { Text("Normal", fontSize = 11.sp) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = primaryColor, selectedLabelColor = Color.White)
+                        )
+                        FilterChip(
+                            selected = textScale == 1.25f,
+                            onClick = { vm?.setTextScaleFactor(1.25f) },
+                            label = { Text("Grande", fontSize = 11.sp) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = primaryColor, selectedLabelColor = Color.White)
+                        )
+                        FilterChip(
+                            selected = textScale == 1.5f,
+                            onClick = { vm?.setTextScaleFactor(1.5f) },
+                            label = { Text("XL", fontSize = 11.sp) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = primaryColor, selectedLabelColor = Color.White)
                         )
                     }
                 }
@@ -478,6 +630,8 @@ fun PacienteHomeScreen(
             }
         )
     }
+  }
+}
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
