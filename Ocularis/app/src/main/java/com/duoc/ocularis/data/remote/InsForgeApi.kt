@@ -92,7 +92,47 @@ data class ExamenInsForgeDto(
     @SerializedName("fecha_hora") val fechaHora: String,
     @SerializedName("estado") val estado: String,
     @SerializedName("ojo_evaluado") val ojoEvaluado: String,
-    @SerializedName("observacion") val observacion: String? = null
+    @SerializedName("observacion") val observacion: String? = null,
+    @SerializedName("actualizado_en") val actualizadoEn: String? = null
+)
+
+data class SucursalInsForgeDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("nombre") val nombre: String,
+    @SerializedName("direccion") val direccion: String,
+    @SerializedName("telefono") val telefono: String? = null,
+    @SerializedName("actualizado_en") val actualizadoEn: String? = null
+)
+
+data class CitaMedicaInsForgeDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("paciente_id") val pacienteId: String,
+    @SerializedName("especialista_id") val especialistaId: String,
+    @SerializedName("sucursal_id") val sucursalId: String? = null,
+    @SerializedName("fecha_hora") val fechaHora: String,
+    @SerializedName("estado") val estado: String,
+    @SerializedName("motivo") val motivo: String? = null,
+    @SerializedName("actualizado_en") val actualizadoEn: String? = null
+)
+
+data class RecetaMedicaInsForgeDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("consulta_id") val consultaId: String,
+    @SerializedName("medicamento") val medicamento: String,
+    @SerializedName("dosis") val dosis: String,
+    @SerializedName("frecuencia") val frecuencia: String,
+    @SerializedName("duracion") val duracion: String? = null,
+    @SerializedName("actualizado_en") val actualizadoEn: String? = null
+)
+
+data class ExamenArchivoInsForgeDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("examen_id") val examenId: String,
+    @SerializedName("nombre_archivo") val nombreArchivo: String,
+    @SerializedName("url_storage") val urlStorage: String,
+    @SerializedName("tipo_mime") val tipoMime: String? = null,
+    @SerializedName("tamanio_bytes") val tamanioBytes: Long? = null,
+    @SerializedName("actualizado_en") val actualizadoEn: String? = null
 )
 
 interface InsForgeApiService {
@@ -191,4 +231,32 @@ interface InsForgeApiService {
         @Header("Prefer") prefer: String = "return=representation",
         @Body consulta: ConsultaMedicaInsForgeDto
     ): Response<List<ConsultaMedicaInsForgeDto>>
+
+    @GET("rest/v1/sucursales")
+    suspend fun getSucursales(
+        @Header("Authorization") authorization: String = "Bearer ${InsForgeClient.API_KEY}",
+        @Header("apikey") apikey: String = InsForgeClient.API_KEY,
+        @Query("select") select: String = "*"
+    ): Response<List<SucursalInsForgeDto>>
+
+    @GET("rest/v1/citas_medicas")
+    suspend fun getCitasMedicas(
+        @Header("Authorization") authorization: String = "Bearer ${InsForgeClient.API_KEY}",
+        @Header("apikey") apikey: String = InsForgeClient.API_KEY,
+        @Query("select") select: String = "*"
+    ): Response<List<CitaMedicaInsForgeDto>>
+
+    @GET("rest/v1/recetas_medicas")
+    suspend fun getRecetasMedicas(
+        @Header("Authorization") authorization: String = "Bearer ${InsForgeClient.API_KEY}",
+        @Header("apikey") apikey: String = InsForgeClient.API_KEY,
+        @Query("select") select: String = "*"
+    ): Response<List<RecetaMedicaInsForgeDto>>
+
+    @GET("rest/v1/examen_archivos")
+    suspend fun getExamenArchivos(
+        @Header("Authorization") authorization: String = "Bearer ${InsForgeClient.API_KEY}",
+        @Header("apikey") apikey: String = InsForgeClient.API_KEY,
+        @Query("select") select: String = "*"
+    ): Response<List<ExamenArchivoInsForgeDto>>
 }

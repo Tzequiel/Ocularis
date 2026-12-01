@@ -16,12 +16,18 @@ class OcularisRepository(context: Context) {
     private val consultaDao = database.consultaMedicaDao()
     private val especialistaDao = database.especialistaDao()
     private val usuarioDao = database.usuarioDao()
+    private val sucursalDao = database.sucursalDao()
+    private val citaMedicaDao = database.citaMedicaDao()
+    private val recetaMedicaDao = database.recetaMedicaDao()
+    private val examenArchivoDao = database.examenArchivoDao()
 
     val allPacientes: Flow<List<PacienteEntity>> = pacienteDao.getAllPacientes()
     val allExamenes: Flow<List<ExamenEntity>> = examenDao.getAllExamenes()
     val allConsultas: Flow<List<ConsultaMedicaEntity>> = consultaDao.getAllConsultas()
     val allEspecialistas: Flow<List<EspecialistaEntity>> = especialistaDao.getAllEspecialistas()
     val allUsuarios: Flow<List<UsuarioEntity>> = usuarioDao.getAllUsuarios()
+    val allSucursales: Flow<List<SucursalEntity>> = sucursalDao.getAllSucursales()
+    val allCitas: Flow<List<CitaMedicaEntity>> = citaMedicaDao.getAllCitas()
 
     init {
         CoroutineScope(Dispatchers.IO).launch {
@@ -95,6 +101,7 @@ class OcularisRepository(context: Context) {
     fun cargarDatosInsForge() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                // Sincronizar Pacientes
                 val respPacientes = InsForgeClient.api.getPacientesDetallados()
                 if (respPacientes.isSuccessful && !respPacientes.body().isNullOrEmpty()) {
                     for (dto in respPacientes.body()!!) {
@@ -116,6 +123,43 @@ class OcularisRepository(context: Context) {
                         pacienteDao.insertPaciente(paciente)
                     }
                 }
+
+                // Sincronizar Sucursales
+                val respSucursales = InsForgeClient.api.getSucursales()
+                if (respSucursales.isSuccessful && !respSucursales.body().isNullOrEmpty()) {
+                    val sucursalesList = respSucursales.body()!!.map { dto ->
+                        SucursalEntity(dto.id, dto.nombre, dto.direccion, dto.telefono, dto.actualizadoEn)
+                    }
+                    sucursalDao.insertAll(sucursalesList)
+                }
+
+                // Sincronizar Citas Médicas
+                val respCitas = InsForgeClient.api.getCitasMedicas()
+                if (respCitas.isSuccessful && !respCitas.body().isNullOrEmpty()) {
+                    val citasList = respCitas.body()!!.map { dto ->
+                        CitaMedicaEntity(dto.id, dto.pacienteId, dto.especialistaId, dto.sucursalId, dto.fechaHora, dto.estado, dto.motivo, dto.actualizadoEn)
+                    }
+                    citaMedicaDao.insertAll(citasList)
+                }
+
+                // Sincronizar Recetas Médicas
+                val respRecetas = InsForgeClient.api.getRecetasMedicas()
+                if (respRecetas.isSuccessful && !respRecetas.body().isNullOrEmpty()) {
+                    val recetasList = respRecetas.body()!!.map { dto ->
+                        RecetaMedicaEntity(dto.id, dto.consultaId, dto.medicamento, dto.dosis, dto.frecuencia, dto.duracion, dto.actualizadoEn)
+                    }
+                    recetaMedicaDao.insertAll(recetasList)
+                }
+
+                // Sincronizar Archivos de Exámenes
+                val respArchivos = InsForgeClient.api.getExamenArchivos()
+                if (respArchivos.isSuccessful && !respArchivos.body().isNullOrEmpty()) {
+                    val archivosList = respArchivos.body()!!.map { dto ->
+                        ExamenArchivoEntity(dto.id, dto.examenId, dto.nombreArchivo, dto.urlStorage, dto.tipoMime, dto.tamanioBytes, dto.actualizadoEn)
+                    }
+                    examenArchivoDao.insertAll(archivosList)
+                }
+
             } catch (e: Exception) {
                 e.printStackTrace()
             }

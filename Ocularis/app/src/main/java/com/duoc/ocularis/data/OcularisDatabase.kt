@@ -17,9 +17,13 @@ import kotlinx.coroutines.launch
         ConsultaMedicaEntity::class,
         ExamenEntity::class,
         PacienteEntity::class,
-        EspecialistaEntity::class
+        EspecialistaEntity::class,
+        SucursalEntity::class,
+        CitaMedicaEntity::class,
+        RecetaMedicaEntity::class,
+        ExamenArchivoEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class OcularisDatabase : RoomDatabase() {
@@ -29,6 +33,10 @@ abstract class OcularisDatabase : RoomDatabase() {
     abstract fun examenDao(): ExamenDao
     abstract fun pacienteDao(): PacienteDao
     abstract fun especialistaDao(): EspecialistaDao
+    abstract fun sucursalDao(): SucursalDao
+    abstract fun citaMedicaDao(): CitaMedicaDao
+    abstract fun recetaMedicaDao(): RecetaMedicaDao
+    abstract fun examenArchivoDao(): ExamenArchivoDao
 
     companion object {
         @Volatile
